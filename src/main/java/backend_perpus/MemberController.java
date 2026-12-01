@@ -8,14 +8,18 @@ import java.util.ArrayList;
 
 public class MemberController {
 
+    // CREATE
     public static boolean add(Member m) {
-        String sql = "INSERT INTO member (name, address, no_hp, jenis_member) VALUES(?, ?, ?, ?)";
+        // Tambahkan email dan status di query
+        String sql = "INSERT INTO member (name, address, no_hp, jenis_member, email, status) VALUES(?, ?, ?, ?, ?, ?)";
         try (Connection conn = KoneksiDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, m.getName());
             ps.setString(2, m.getAddress());
             ps.setString(3, m.getNoHp());
             ps.setString(4, m.getTypeMember());
+            ps.setString(5, m.getEmail());
+            ps.setString(6, m.getStatus());
             ps.executeUpdate();
             return true;
         } catch (Exception e) {
@@ -37,7 +41,9 @@ public class MemberController {
                     rs.getString("name"),
                     rs.getString("address"),
                     rs.getString("no_hp"),
-                    rs.getString("jenis_member")
+                    rs.getString("jenis_member"),
+                    rs.getString("email"),
+                    rs.getString("status")
                 ));
             }
         } catch (Exception e) {
@@ -46,15 +52,19 @@ public class MemberController {
         return list;
     }
 
+    // UPDATE
     public static boolean update(Member m) {
-        String sql = "UPDATE member SET name=?, address=?, no_hp=?, jenis_member=? WHERE id=?";
+        // Tambahkan email dan status di query UPDATE
+        String sql = "UPDATE member SET name=?, address=?, no_hp=?, jenis_member=?, email=?, status=? WHERE id=?";
         try (Connection conn = KoneksiDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, m.getName());
             ps.setString(2, m.getAddress());
             ps.setString(3, m.getNoHp());
             ps.setString(4, m.getTypeMember());
-            ps.setInt(5, m.getId());
+            ps.setString(5, m.getEmail());
+            ps.setString(6, m.getStatus());
+            ps.setInt(7, m.getId()); // ID pindah ke urutan 7
             ps.executeUpdate();
             return true;
         } catch (Exception e) {
@@ -63,6 +73,7 @@ public class MemberController {
         }
     }
 
+    // DELETE
     public static boolean delete(int id) {
         String sql = "DELETE FROM member WHERE id=?";
         try (Connection conn = KoneksiDB.getConnection();
